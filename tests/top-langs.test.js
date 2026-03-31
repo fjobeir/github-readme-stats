@@ -8,6 +8,7 @@ import topLangs from "../api/top-langs.js";
 import { renderTopLanguages } from "../src/cards/top-languages.js";
 import { renderError } from "../src/common/render.js";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.js";
+import { testUsername } from "../src/common/envs.js";
 
 const data_langs = {
   data: {
@@ -78,7 +79,7 @@ describe("Test /api/top-langs", () => {
   it("should test the request", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
       },
     };
     const res = {
@@ -96,7 +97,7 @@ describe("Test /api/top-langs", () => {
   it("should work with the query options", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
         hide_title: true,
         card_width: 100,
         title_color: "fff",
@@ -129,7 +130,7 @@ describe("Test /api/top-langs", () => {
   it("should render error card on user data fetch error", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
       },
     };
     const res = {
@@ -153,7 +154,7 @@ describe("Test /api/top-langs", () => {
   it("should render error card on incorrect layout input", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
         layout: ["pie"],
       },
     };
@@ -174,7 +175,7 @@ describe("Test /api/top-langs", () => {
     );
   });
 
-  it("should render error card if username in blacklist", async () => {
+  it("should render error card if username is not allowed", async () => {
     const req = {
       query: {
         username: "renovate-bot",
@@ -191,7 +192,7 @@ describe("Test /api/top-langs", () => {
     expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "image/svg+xml");
     expect(res.send).toHaveBeenCalledWith(
       renderError({
-        message: "This username is blacklisted",
+        message: "This username is not allowed",
         secondaryMessage: "Please deploy your own instance",
         renderOptions: { show_repo_link: false },
       }),
@@ -201,7 +202,7 @@ describe("Test /api/top-langs", () => {
   it("should render error card if wrong locale provided", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
         locale: "asdf",
       },
     };
@@ -225,7 +226,7 @@ describe("Test /api/top-langs", () => {
   it("should have proper cache", async () => {
     const req = {
       query: {
-        username: "anuraghazra",
+        username: testUsername,
       },
     };
     const res = {

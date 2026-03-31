@@ -5,6 +5,7 @@ import MockAdapter from "axios-mock-adapter";
 import wakatime from "../api/wakatime.js";
 import { renderWakatimeCard } from "../src/cards/wakatime.js";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.js";
+import { testUsername } from "../src/common/envs.js";
 
 const wakaTimeData = {
   data: {
@@ -106,7 +107,7 @@ afterEach(() => {
 
 describe("Test /api/wakatime", () => {
   it("should test the request", async () => {
-    const username = "anuraghazra";
+    const username = testUsername;
     const req = { query: { username } };
     const res = { setHeader: jest.fn(), send: jest.fn() };
     mock
@@ -124,7 +125,7 @@ describe("Test /api/wakatime", () => {
   });
 
   it("should have proper cache", async () => {
-    const username = "anuraghazra";
+    const username = testUsername;
     const req = { query: { username } };
     const res = { setHeader: jest.fn(), send: jest.fn() };
     mock

@@ -15,6 +15,7 @@ import { calculateRank } from "../src/calculateRank.js";
 import { renderStatsCard } from "../src/cards/stats.js";
 import { renderError } from "../src/common/render.js";
 import { CACHE_TTL, DURATIONS } from "../src/common/cache.js";
+import { testUsername } from "../src/common/envs.js";
 
 /**
  * @type {import("../src/fetchers/stats").StatsData}
@@ -94,7 +95,7 @@ const mock = new MockAdapter(axios);
 const faker = (query, data) => {
   const req = {
     query: {
-      username: "anuraghazra",
+      username: testUsername,
       ...query,
     },
   };
@@ -161,7 +162,7 @@ describe("Test /api/", () => {
   it("should get the query options", async () => {
     const { req, res } = faker(
       {
-        username: "anuraghazra",
+        username: testUsername,
         hide: "issues,prs,contribs",
         show_icons: true,
         hide_border: true,
@@ -324,7 +325,7 @@ describe("Test /api/", () => {
   it("should allow changing ring_color", async () => {
     const { req, res } = faker(
       {
-        username: "anuraghazra",
+        username: testUsername,
         hide: "issues,prs,contribs",
         show_icons: true,
         hide_border: true,
@@ -356,7 +357,7 @@ describe("Test /api/", () => {
     );
   });
 
-  it("should render error card if username in blacklist", async () => {
+  it("should render error card if username is not allowed", async () => {
     const { req, res } = faker({ username: "renovate-bot" }, data_stats);
 
     await api(req, res);
@@ -364,7 +365,7 @@ describe("Test /api/", () => {
     expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "image/svg+xml");
     expect(res.send).toHaveBeenCalledWith(
       renderError({
-        message: "This username is blacklisted",
+        message: "This username is not allowed",
         secondaryMessage: "Please deploy your own instance",
         renderOptions: { show_repo_link: false },
       }),
@@ -387,11 +388,11 @@ describe("Test /api/", () => {
 
   it("should render error card when include_all_commits true and upstream API fails", async () => {
     mock
-      .onGet("https://api.github.com/search/commits?q=author:anuraghazra")
+      .onGet(`https://api.github.com/search/commits?q=author:${testUsername}`)
       .reply(200, { error: "Some test error message" });
 
     const { req, res } = faker(
-      { username: "anuraghazra", include_all_commits: true },
+      { username: testUsername, include_all_commits: true },
       data_stats,
     );
 
