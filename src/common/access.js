@@ -2,9 +2,8 @@
 
 import { renderError } from "./render.js";
 import { blacklist } from "./blacklist.js";
-import { allowedUsernames, whitelist, gistWhitelist } from "./envs.js";
+import { whitelist, gistWhitelist } from "./envs.js";
 
-const NOT_ALLOWED_USERNAME_MESSAGE = "This username is not allowed";
 const NOT_WHITELISTED_USERNAME_MESSAGE = "This username is not whitelisted";
 const NOT_WHITELISTED_GIST_MESSAGE = "This gist ID is not whitelisted";
 const BLACKLISTED_MESSAGE = "This username is blacklisted";
@@ -24,27 +23,6 @@ const guardAccess = ({ res, id, type, colors }) => {
     throw new Error(
       'Invalid type. Expected "username", "gist", or "wakatime".',
     );
-  }
-
-  // Check hardcoded allowed usernames (applies to username and wakatime types).
-  // If the array is non-empty, only listed usernames may use the service.
-  if (
-    process.env.NODE_ENV !== "test" &&
-    type !== "gist" &&
-    allowedUsernames.length > 0 &&
-    !allowedUsernames.includes(id)
-  ) {
-    const result = res.send(
-      renderError({
-        message: NOT_ALLOWED_USERNAME_MESSAGE,
-        secondaryMessage: "Please deploy your own instance",
-        renderOptions: {
-          ...colors,
-          show_repo_link: false,
-        },
-      }),
-    );
-    return { isPassed: false, result };
   }
 
   const currentWhitelist = type === "gist" ? gistWhitelist : whitelist;
