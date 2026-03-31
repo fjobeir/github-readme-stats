@@ -19,17 +19,4 @@ const excludeRepositories = process.env.EXCLUDE_REPO
   ? process.env.EXCLUDE_REPO.split(",")
   : [];
 
-/**
- * Username used in tests.
- * Falls back to: TEST_USERNAME env var → first allowed username → "anuraghazra".
- */
-const testUsername =
-  process.env.TEST_USERNAME || allowedUsernames[0] || "anuraghazra";
-
-export {
-  allowedUsernames,
-  testUsername,
-  whitelist,
-  gistWhitelist,
-  excludeRepositories,
-};
+export { allowedUsernames, whitelist, gistWhitelist, excludeRepositories };

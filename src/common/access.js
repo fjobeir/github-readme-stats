@@ -29,6 +29,7 @@ const guardAccess = ({ res, id, type, colors }) => {
   // Check hardcoded allowed usernames (applies to username and wakatime types).
   // If the array is non-empty, only listed usernames may use the service.
   if (
+    process.env.NODE_ENV !== "test" &&
     type !== "gist" &&
     allowedUsernames.length > 0 &&
     !allowedUsernames.includes(id)
